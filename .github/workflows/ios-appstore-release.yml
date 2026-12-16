@@ -1,0 +1,146 @@
+name: iOS App Store & TestFlight Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Opsiyonel özel Bundle ID (boş bırakılırsa com.sonsuzgolf.game kullanılır)"
+        required: false
+        default: ""
+      build_number:
+        description: "Opsiyonel Build Numarası (boş bırakılırsa otomatik artar)"
+        required: false
+        default: ""
+
+jobs:
+  release-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Gerekli Apple Secrets kontrolü
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          missing=0
+          for var in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!var}" ]; then
+              echo "::error::GitHub Secret eksik: $var"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Lütfen GitHub Repo -> Settings -> Secrets and variables -> Actions altında şu 4 anahtarı ekleyin:"
+            echo "  1. APPLE_TEAM_ID"
+            echo "  2. APP_STORE_CONNECT_API_KEY_ID"
+            echo "  3. APP_STORE_CONNECT_API_ISSUER_ID"
+            echo "  4. APP_STORE_CONNECT_API_KEY_P8"
+            exit 1
+          fi
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bağımlılıkları yükle
+        run: npm ci
+
+      - name: Opsiyonel özel Bundle ID uygula
+        if: ${{ inputs.bundle_id != '' }}
+        env:
+          CUSTOM_BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const id = process.env.CUSTOM_BUNDLE_ID.trim();
+            const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+            cfg.appId = id;
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2) + '\n');
+            const pbxPath = 'ios/App/App.xcodeproj/project.pbxproj';
+            const pbx = fs.readFileSync(pbxPath, 'utf8').replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = ' + id + ';');
+            fs.writeFileSync(pbxPath, pbx);
+            console.log('Bundle ID güncellendi:', id);
+          "
+
+      - name: Capacitor iOS senkronize et
+        run: npx cap sync ios
+
+      - name: CocoaPods kurulumu
+        working-directory: ios/App
+        run: pod install
+
+      - name: App Store Connect API anahtarını hazırla
+        env:
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Xcode Archive (Otomatik Bulut İmzalama)
+        working-directory: ios/App
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          BUILD_NUM: ${{ inputs.build_number || github.run_number }}
+        run: |
+          echo "Build numarası: $BUILD_NUM"
+          xcodebuild archive \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/SonsuzGolf.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM"
+
+      - name: ExportOptions.plist oluştur ve App Store Connect'e yükle
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>destination</key>
+            <string>upload</string>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/SonsuzGolf.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Geçici anahtarı temizle
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

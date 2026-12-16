@@ -1,0 +1,37 @@
+name: iOS Xcode Build Verification
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bağımlılıkları yükle ve Capacitor iOS senkronize et
+        run: |
+          npm ci
+          npx cap sync ios
+
+      - name: CocoaPods kurulumu
+        working-directory: ios/App
+        run: pod install
+
+      - name: iOS Simulator Derleme Doğrulaması (Xcode)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO \
+            build
