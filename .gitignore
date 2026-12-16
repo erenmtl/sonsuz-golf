@@ -1,0 +1,32 @@
+# Node & Paketler
+node_modules/
+npm-debug.log*
+
+# Android Build & Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+SonsuzGolf-debug.apk
+
+# iOS Build & CocoaPods
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# İMZALAMA ANAHTARLARI VE SERTİFİKALAR — ASLA GIT'E YÜKLEMEYİN!
+android/keystore.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+
+# İşletim Sistemi
+.DS_Store
+Thumbs.db

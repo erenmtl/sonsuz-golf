@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#2d7a36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+  <title>Sonsuz Golf — Endless Vertical Golf</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <div id="stage-frame" class="stage-frame">
+      <!-- Üst Gösterge Çubuğu (Taşma Yapmayan Esnek Düzen) -->
+      <header class="hud" aria-live="polite">
+        <div class="hud-left">
+          <div class="stat-pill pill-score">
+            <span id="lbl-score" class="hud-label">SKOR</span>
+            <span id="score-value" class="hud-score">0</span>
+          </div>
+          <div id="combo-pill" class="combo-pill hidden" aria-label="Kombo çarpanı">
+            <span class="combo-flame" aria-hidden="true"></span>
+            <span id="combo-value">x2</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="stat-pill pill-hole">
+            <span id="lbl-hole" class="hud-label">DELİK</span>
+            <span id="hole-value" class="hud-hole">1</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stat-pill pill-best">
+            <span id="lbl-best" class="hud-label">EN İYİ</span>
+            <span id="best-value" class="hud-best">0</span>
+          </div>
+          <div class="audio-controls">
+            <button
+              id="music-btn"
+              class="icon-btn"
+              type="button"
+              aria-label="Arka plan müziğini aç veya kapat"
+              title="Müzik"
+            >
+              <svg id="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <svg id="icon-music-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v10"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="2" y1="2" x2="22" y2="22"></line>
+              </svg>
+            </button>
+            <button
+              id="mute-btn"
+              class="icon-btn"
+              type="button"
+              aria-label="Ses efektlerini aç veya kapat"
+              title="Efektler"
+            >
+              <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Oyun Alanı (Üst ve Alt Çubukların Arasında, Çakışmasız) -->
+      <div id="canvas-wrap" class="canvas-wrap">
+        <canvas id="game-canvas" aria-label="Sonsuz Golf oyun alanı"></canvas>
+
+        <!-- İlk Oynanış İpucu (Ekrana dokununca hemen kaybolur) -->
+        <div id="start-hint" class="start-hint fade-out">
+          <div id="hint-title" class="hint-title">SONSUZ GOLF</div>
+          <div id="hint-sub" class="hint-sub">GERİ ÇEK VE BIRAK</div>
+        </div>
+
+        <!-- ANA MENÜ -->
+        <section id="main-menu" class="menu-overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+          <div class="menu-card">
+            <div class="menu-logo-wrap">
+              <canvas id="menu-ball-preview" width="64" height="64" aria-hidden="true"></canvas>
+              <h1 id="menu-title" class="menu-title">SONSUZ GOLF</h1>
+              <div id="menu-tagline" class="menu-tagline">ÇEK • NİŞAN AL • DELİĞE AT</div>
+            </div>
+
+            <div class="menu-summary">
+              <div class="summary-chip">
+                <span id="lbl-menu-best" class="summary-label">EN İYİ SKOR</span>
+                <span id="menu-best-value" class="summary-val">0</span>
+              </div>
+              <div class="summary-chip">
+                <span id="lbl-menu-holes" class="summary-label">TOPLAM DELİK</span>
+                <span id="menu-holes-value" class="summary-val">0</span>
+              </div>
+            </div>
+
+            <div class="menu-actions">
+              <button id="play-btn" class="btn-chunky btn-play" type="button">OYNA</button>
+              <button id="balls-btn" class="btn-chunky btn-balls" type="button">
+                <span id="balls-btn-label">TOPLAR &amp; GÖREVLER</span>
+                <span id="balls-count-badge" class="btn-count">1/6</span>
+              </button>
+            </div>
+
+            <div class="menu-footer">
+              <button id="lang-btn" class="btn-mini" type="button">DİL: TR</button>
+              <button id="menu-music-btn" class="btn-mini" type="button">MÜZİK: AÇIK</button>
+              <button id="menu-sfx-btn" class="btn-mini" type="button">SES: AÇIK</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TOPLAR & GÖREVLER MODAL -->
+        <section id="balls-modal" class="menu-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="balls-modal-title">
+          <div class="balls-card">
+            <div class="balls-header">
+              <h2 id="balls-modal-title" class="balls-title">TOPLAR &amp; GÖREVLER</h2>
+              <button id="balls-close-btn" class="close-btn" type="button" aria-label="Kapat">✕</button>
+            </div>
+            <div id="balls-list" class="balls-list"></div>
+          </div>
+        </section>
+
+        <!-- Oyun Bitti Ekranı -->
+        <section id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+          <div class="overlay-card">
+            <div id="gameover-badge" class="overlay-badge">VURUŞ HAKKI BİTTİ</div>
+            <h1 id="gameover-title" class="overlay-title">OYUN BİTTİ</h1>
+
+            <div class="stats-grid">
+              <div class="stat-item stat-primary">
+                <span id="lbl-final-score" class="stat-label">SKOR</span>
+                <span id="final-score" class="stat-value">0</span>
+              </div>
+              <div class="stat-item">
+                <span id="lbl-final-best" class="stat-label">EN İYİ</span>
+                <span id="final-best" class="stat-value">0</span>
+              </div>
+              <div class="stat-item">
+                <span id="lbl-final-holes" class="stat-label">DELİK</span>
+                <span id="final-holes" class="stat-value">0</span>
+              </div>
+              <div class="stat-item">
+                <span id="lbl-final-combo" class="stat-label">MAKS KOMBO</span>
+                <span id="final-combo" class="stat-value">x1</span>
+              </div>
+            </div>
+
+            <div id="new-record-banner" class="record-banner hidden">YENİ REKOR!</div>
+
+            <div class="gameover-actions">
+              <button id="restart-btn" class="restart-cta" type="button">
+                <span class="restart-pulse"></span>
+                <span id="lbl-restart-cta">YENİDEN BAŞLA</span>
+              </button>
+              <button id="gameover-menu-btn" class="btn-chunky btn-secondary" type="button">ANA MENÜ</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Alt Vuruş Hakkı Çubuğu (Oyun Alanı Dışında) -->
+      <footer id="shots-hud" class="shots-bar" aria-label="Kalan vuruş hakları">
+        <span id="lbl-shots" class="shots-label">VURUŞ</span>
+        <div class="shots-dots">
+          <span class="shot-dot active" data-shot="0"></span>
+          <span class="shot-dot active" data-shot="1"></span>
+          <span class="shot-dot active" data-shot="2"></span>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Yalnızca Dikey Ekran Uyarısı (Mobil Yatay Tutuşta Görünür) -->
+  <div id="rotate-overlay" class="rotate-overlay" role="alert" aria-live="assertive">
+    <div class="rotate-card">
+      <div class="rotate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="3" width="12" height="18" rx="2.5"></rect>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div id="lbl-rotate-title" class="rotate-title">DİKEY EKRAN GEREKLİ</div>
+      <div id="lbl-rotate-sub" class="rotate-sub">Lütfen cihazınızı dikey konuma çevirin</div>
+    </div>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
