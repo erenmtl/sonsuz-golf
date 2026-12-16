@@ -14,11 +14,23 @@ on:
 
 jobs:
   release-ios:
-    runs-on: macos-15
+    runs-on: macos-26
 
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+
+      - name: Xcode 26+ (iOS 26 SDK) seç
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE_APP=$(ls -d /Applications/Xcode_27*.app /Applications/Xcode_26*.app /Applications/Xcode.app 2>/dev/null | grep -v beta | sort -V | tail -n 1)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          fi
+          echo "Seçilen Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos
 
       - name: Gerekli Apple Secrets kontrolü
         env:
