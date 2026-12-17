@@ -9,7 +9,7 @@
     "webContentsDebuggingEnabled": false
   },
   "ios": {
-    "backgroundColor": "#26612d",
+    "backgroundColor": "#2f7d38",
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
@@ -25,7 +25,7 @@
       "showSpinner": false
     },
     "StatusBar": {
-      "overlaysWebView": false,
+      "overlaysWebView": true,
       "style": "DARK",
       "backgroundColor": "#2f7d38"
     }

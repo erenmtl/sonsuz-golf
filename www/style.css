@@ -29,6 +29,8 @@
 
 html,
 body {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -48,19 +50,18 @@ body {
 
 .app-shell {
   width: 100%;
-  height: 100dvh;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  padding: 0;
 }
 
 /* 9:16 Dikey Çerçeve: Üst HUD + Orta Oyun Alanı + Alt Vuruş Çubuğu */
 .stage-frame {
   position: relative;
-  width: min(100vw, calc(100dvh * 9 / 16));
-  height: min(100dvh, calc(100vw * 16 / 9));
+  width: min(100vw, calc(100% * 9 / 16));
+  height: min(100%, calc(100vw * 16 / 9));
   display: flex;
   flex-direction: column;
   background: var(--bar-bg);
@@ -71,9 +72,15 @@ body {
 }
 
 @media (max-width: 540px) {
+  html,
+  body {
+    background-color: var(--bar-bg);
+    background-image: none;
+  }
+
   .stage-frame {
-    width: 100vw;
-    height: 100dvh;
+    width: 100%;
+    height: 100%;
     border-radius: 0;
     border: none;
     box-shadow: none;
@@ -81,7 +88,7 @@ body {
 }
 
 /* ============================================================================
-   Üst Gösterge Çubuğu — 320px Dar Ekranda Bile Taşmaz, Skor Kesilmez
+   Üst Gösterge Çubuğu — Çentik (Notch) Altında Net Görünür, Asla Taşmaz
    ============================================================================ */
 .hud {
   flex: 0 0 auto;
@@ -90,7 +97,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: max(8px, env(safe-area-inset-top, 8px)) 9px 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px;
   background: var(--bar-bg);
   border-bottom: 3.5px solid var(--ink);
   box-shadow: inset 0 -4px 0 var(--bar-bg-dark);
@@ -286,7 +293,7 @@ body {
 /* Dar ekranlarda (<= 410px ve 320px dahil) kombo skorun altına geçer, skor kesilmez */
 @media (max-width: 410px) {
   .hud {
-    padding: max(7px, env(safe-area-inset-top, 7px)) 6px 7px;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 7px;
     gap: 4px;
   }
 
@@ -385,10 +392,12 @@ body {
   height: 100%;
   touch-action: none;
   cursor: crosshair;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 /* ============================================================================
-   Alt Vuruş Hakkı Çubuğu (Oyun Alanı Dışında, Alt Kenardan Rahatça Yukarıda)
+   Alt Vuruş Hakkı Çubuğu (Home Çubuğunun Üstünde, Oyun Alanı Dışında)
    ============================================================================ */
 .shots-bar {
   flex: 0 0 auto;
@@ -397,7 +406,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: 10px 16px max(26px, calc(env(safe-area-inset-bottom, 0px) + 22px));
+  padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
   background: var(--bar-bg);
   border-top: 3.5px solid var(--ink);
   box-shadow: inset 0 4px 0 var(--bar-highlight);

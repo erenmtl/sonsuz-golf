@@ -393,7 +393,7 @@
   // --------------------------------------------------------------------------
   const canvas = document.getElementById('game-canvas');
   const canvasWrap = document.getElementById('canvas-wrap');
-  const ctx = canvas.getContext('2d', { alpha: false });
+  let ctx = canvas.getContext('2d', { alpha: false });
 
   const hudLeftEl = document.querySelector('.hud-left');
   const scoreEl = document.getElementById('score-value');
@@ -569,9 +569,20 @@
       if (this.ctx.state === 'suspended' && !document.hidden) {
         this.ctx.resume().catch(() => {});
       }
+      this.ensureNoiseBuffer();
       this.ensureMusicGraph();
       if (!this.musicStarted && !this.musicMuted && !document.hidden) {
         this.startMusic(true);
+      }
+    }
+
+    ensureNoiseBuffer() {
+      if (!this.ctx || this.noiseBuffer) return;
+      const len = Math.floor(this.ctx.sampleRate * 0.14);
+      this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const ch = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
       }
     }
 
@@ -655,13 +666,7 @@
       this.musicFilter.connect(this.musicBus);
       this.musicBus.connect(ctx.destination);
 
-      // Ritim fırça sesi için kısa paylaşımlı gürültü tamponu
-      const len = Math.floor(ctx.sampleRate * 0.14);
-      this.noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = this.noiseBuffer.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
-      }
+      this.ensureNoiseBuffer();
     }
 
     getLoFiProgression() {
@@ -707,18 +712,14 @@
       for (let i = 0; i < midiNotes.length; i++) {
         const freq = this.midiToFreq(midiNotes[i]);
         const osc = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
         const gain = ctx.createGain();
 
-        osc.type = 'sine';
-        osc2.type = 'triangle';
-        // Çok hafif lo-fi sıcaklık detune'u
+        osc.type = i % 2 === 0 ? 'triangle' : 'sine';
         osc.frequency.setValueAtTime(freq, time);
-        osc2.frequency.setValueAtTime(freq * 1.0025, time);
 
         const stagger = i * 0.018;
         const startT = time + stagger;
-        const peak = 0.085 / midiNotes.length;
+        const peak = 0.092 / midiNotes.length;
 
         gain.gain.setValueAtTime(0.0001, startT);
         gain.gain.linearRampToValueAtTime(peak, startT + 0.09);
@@ -726,13 +727,10 @@
         gain.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
 
         osc.connect(gain);
-        osc2.connect(gain);
         gain.connect(this.musicFilter);
 
         osc.start(startT);
-        osc2.start(startT);
         osc.stop(startT + dur + 0.05);
-        osc2.stop(startT + dur + 0.05);
       }
     }
 
@@ -973,29 +971,25 @@
       osc.start(now);
       osc.stop(now + 0.12);
 
-      const bufSize = Math.floor(this.ctx.sampleRate * 0.08);
-      const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      if (this.noiseBuffer) {
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(650 + p * 1300, now);
+        filter.Q.value = 1.6;
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.075 * p, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.09);
       }
-
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(650 + p * 1300, now);
-      filter.Q.value = 1.6;
-
-      const nGain = this.ctx.createGain();
-      nGain.gain.setValueAtTime(0.075 * p, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(this.ctx.destination);
-      noise.start(now);
     }
 
     playBounce(impactSpeed) {
@@ -1107,28 +1101,24 @@
       if (this.muted || !this.ctx) return;
       const now = this.ctx.currentTime;
 
-      const bufSize = Math.floor(this.ctx.sampleRate * 0.09);
-      const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.8);
+      if (this.noiseBuffer) {
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1600, now);
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.08, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.1);
       }
-
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'highpass';
-      filter.frequency.setValueAtTime(1600, now);
-
-      const nGain = this.ctx.createGain();
-      nGain.gain.setValueAtTime(0.08, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(this.ctx.destination);
-      noise.start(now);
 
       const sparkle = this.ctx.createOscillator();
       const spGain = this.ctx.createGain();
@@ -3613,6 +3603,19 @@
 
   function initNativeAndroidBridge() {
     if (!window.Capacitor) return;
+    const platform = typeof window.Capacitor.getPlatform === 'function'
+      ? window.Capacitor.getPlatform()
+      : 'web';
+
+    if (capPlugins.StatusBar) {
+      try {
+        // iOS: tam ekran + çentik altında temiz padding; Android: renkli yerel durum çubuğu
+        capPlugins.StatusBar.setOverlaysWebView({ overlay: platform === 'ios' }).catch(() => {});
+        capPlugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
+      } catch {
+        // Sessiz geç
+      }
+    }
 
     // İlk kare çizildikten sonra açılış ekranını gizle
     if (capPlugins.SplashScreen) {
@@ -4280,6 +4283,8 @@
   // --------------------------------------------------------------------------
   // Ana Güncelleme Döngüsü
   // --------------------------------------------------------------------------
+  let lastUiThemeSyncTime = -1;
+
   function updateThemeTransition(dt) {
     const target = THEMES[state.targetThemeIdx];
     const k = clamp(dt * 2.5, 0, 1);
@@ -4308,7 +4313,8 @@
     state.theme.decorStyle = target.decorStyle;
     state.theme.ambient = target.ambient;
     state.theme.confetti = target.confetti;
-    if (changed) {
+    if (changed && state.time - lastUiThemeSyncTime >= 0.08) {
+      lastUiThemeSyncTime = state.time;
       applyUiThemeColors();
     }
   }
@@ -4460,7 +4466,8 @@
           state.phase = 'aim';
 
           while (state.currentStageIdx > 1) {
-            state.stages.shift();
+            const removed = state.stages.shift();
+            if (removed) removed.staticCache = null;
             state.currentStageIdx -= 1;
           }
         }
@@ -4636,22 +4643,20 @@
     drawSideRail(PLAY_LEFT, state.borderFlashes.left);
     drawSideRail(PLAY_RIGHT, state.borderFlashes.right);
 
-    // Aktif bölümün üst ve alt tebeşir sınır çizgileri
+    // Aktif bölümün üst ve alt tebeşir sınır çizgileri (iOS WKWebView için setLineDash yerine hızlı fillRect)
     if (activeStage && state.phase !== 'scrolling') {
       const topY = activeStage.bounds.top - camY;
       const botY = activeStage.bounds.bottom - camY;
+      const defaultCol = rgbStr(th.boundLine);
 
       const drawBound = (y, flash) => {
-        ctx.save();
-        ctx.lineWidth = flash > 0.05 ? 4 : 2.6;
-        ctx.strokeStyle = flash > 0.05 ? '#ffd83b' : rgbStr(th.boundLine);
-        ctx.setLineDash([10, 8]);
-        ctx.beginPath();
-        ctx.moveTo(PLAY_LEFT + 4, y);
-        ctx.lineTo(PLAY_RIGHT - 4, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+        const isFlash = flash > 0.05;
+        const h = isFlash ? 4 : 2.6;
+        const y0 = y - h * 0.5;
+        ctx.fillStyle = isFlash ? '#ffd83b' : defaultCol;
+        for (let x = PLAY_LEFT + 6; x < PLAY_RIGHT - 8; x += 18) {
+          ctx.fillRect(x, y0, Math.min(10, PLAY_RIGHT - 6 - x), h);
+        }
       };
       drawBound(topY, state.borderFlashes.top);
       drawBound(botY, state.borderFlashes.bottom);
@@ -4946,7 +4951,7 @@
   function drawCircleObstacle(ob, style, th, f) {
     ctx.save();
     // 1) Sert alt gölge
-    ctx.fillStyle = rgbStr(state.theme.shadow);
+    ctx.fillStyle = rgbStr(th.shadow);
     ctx.beginPath();
     ctx.arc(ob.x, ob.y + 6, ob.r, 0, Math.PI * 2);
     ctx.fill();
@@ -5080,7 +5085,7 @@
     ctx.save();
     ctx.translate(mx, my + 6);
     ctx.rotate(ang);
-    ctx.fillStyle = rgbStr(state.theme.shadow);
+    ctx.fillStyle = rgbStr(th.shadow);
     drawRoundedRect(x0, y0, w, h, ob.r);
     ctx.fill();
     ctx.restore();
@@ -5197,7 +5202,7 @@
     ctx.lineJoin = 'round';
 
     // 1) Sert alt gölge
-    ctx.fillStyle = rgbStr(state.theme.shadow);
+    ctx.fillStyle = rgbStr(th.shadow);
     tracePolyPath(pts, 0, 6);
     ctx.fill();
 
@@ -5318,7 +5323,7 @@
     ctx.save();
 
     // 1) Altta sert düz gölge (bulanıklık yok)
-    ctx.fillStyle = rgbStr(state.theme.shadow);
+    ctx.fillStyle = rgbStr(th.shadow);
     drawRoundedRect(ob.x, ob.y + 6, ob.w, ob.h, rad);
     ctx.fill();
 
@@ -5546,21 +5551,16 @@
     ctx.arc(x, y, HOLE_RADIUS, 0, Math.PI * 2);
     ctx.fill();
 
-    // Çukur derinlik hissi için üst iç kenar hilali
+    // Çukur derinlik hissi (ctx.clip olmadan iOS WKWebView'da sıfır kasma)
     if (!isCompleted) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y, HOLE_RADIUS - 2.5, 0, Math.PI * 2);
-      ctx.clip();
       ctx.fillStyle = '#3a3538';
       ctx.beginPath();
-      ctx.arc(x, y + 4.5, HOLE_RADIUS - 1.5, 0, Math.PI * 2);
+      ctx.arc(x, y, HOLE_RADIUS - 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#171415';
       ctx.beginPath();
-      ctx.arc(x, y + 6.5, HOLE_RADIUS - 2, 0, Math.PI * 2);
+      ctx.arc(x, y + 2.6, HOLE_RADIUS - 3.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
 
     // Net kalın koyu delik kenarlığı + beyaz ince iç halka
@@ -5603,13 +5603,36 @@
       ctx.fillStyle = rgbStr(th.flagMain);
       ctx.fill();
 
-      // Bayrak üst parlak vurgu şeridi
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = rgbStr(th.flagAccent);
-      ctx.fillRect(poleBaseX, poleTopY + 2, 32, 6.5);
-      ctx.restore();
+      // Bayrak üst parlak vurgu şeridi (clip olmadan hafif çizim)
+      ctx.beginPath();
+      ctx.moveTo(poleBaseX + 3, poleTopY + 6);
+      ctx.quadraticCurveTo(
+        poleBaseX + 13,
+        poleTopY + 7.5 + wave * 0.55,
+        poleBaseX + 23,
+        poleTopY + 11 + wave * 0.85
+      );
+      ctx.strokeStyle = rgbStr(th.flagAccent);
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
 
+      // Bayrak dış koyu konturu
+      ctx.beginPath();
+      ctx.moveTo(poleBaseX + 1, poleTopY + 3);
+      ctx.quadraticCurveTo(
+        poleBaseX + 14,
+        poleTopY + 5 + wave * 0.6,
+        poleBaseX + 28,
+        poleTopY + 10 + wave
+      );
+      ctx.quadraticCurveTo(
+        poleBaseX + 14,
+        poleTopY + 18 + wave * 0.5,
+        poleBaseX + 1,
+        poleTopY + 20
+      );
+      ctx.closePath();
       ctx.lineWidth = 2.8;
       ctx.lineJoin = 'round';
       ctx.strokeStyle = INK;
@@ -5657,7 +5680,7 @@
 
     if (style === 'snow') {
       // BUZ: Tombul kar yığını (altta hafif mavi gölge + kabarık beyaz kar)
-      ctx.fillStyle = rgbStr(state.theme.shadow);
+      ctx.fillStyle = rgbStr(stageTheme.shadow);
       ctx.beginPath();
       ctx.ellipse(0, 3.5, bunker.rx, bunker.ry, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -5878,6 +5901,53 @@
     ctx.restore();
   }
 
+  // Bölüm içi sabit katman önbelleği (süsler + yavaşlatıcı havuzlar + engeller tek drawImage ile çizilir!)
+  function getStageStaticCache(stage, stageTheme) {
+    if (stage.staticCache) return stage.staticCache;
+    if (typeof document === 'undefined' || !document.createElement) return null;
+
+    const topY = Math.floor(stage.bounds.top - 24);
+    const botY = Math.ceil(stage.bounds.bottom + 24);
+    const h = Math.max(1, botY - topY);
+    const cacheScale = Math.min(Math.max(state.dpr || 1.5, 1.5), 2);
+
+    const off = document.createElement('canvas');
+    off.width = Math.round(WORLD_W * cacheScale);
+    off.height = Math.round(h * cacheScale);
+    const offCtx = off.getContext('2d');
+    if (!offCtx) return null;
+
+    const prevCtx = ctx;
+    ctx = offCtx;
+    try {
+      ctx.save();
+      ctx.scale(cacheScale, cacheScale);
+      ctx.translate(0, -topY);
+
+      drawStageDecor(stage);
+
+      const bunkers = stage.sandBunkers || [];
+      for (let i = 0; i < bunkers.length; i++) {
+        drawSandBunker(bunkers[i], stageTheme);
+      }
+
+      for (let i = 0; i < stage.obstacles.length; i++) {
+        const ob = stage.obstacles[i];
+        const savedFlash = ob.flash;
+        ob.flash = 0;
+        drawObstacle(ob, stageTheme.obstacleStyle, stageTheme);
+        ob.flash = savedFlash;
+      }
+
+      ctx.restore();
+    } finally {
+      ctx = prevCtx;
+    }
+
+    stage.staticCache = { canvas: off, topY, h };
+    return stage.staticCache;
+  }
+
   function drawStage(stage, isActive) {
     const stageTheme = THEMES[stage.themeIdx] || state.theme;
     const alpha = stage.fadeAlpha ?? 1;
@@ -5887,18 +5957,25 @@
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // 1) Zemin süslemeleri
-      drawStageDecor(stage);
-
-      // 2) Kum havuzları (6. delikten itibaren)
-      const bunkers = stage.sandBunkers || [];
-      for (let i = 0; i < bunkers.length; i++) {
-        drawSandBunker(bunkers[i], stageTheme);
-      }
-
-      // 3) Dikdörtgen engeller
-      for (let i = 0; i < stage.obstacles.length; i++) {
-        drawObstacle(stage.obstacles[i], stageTheme.obstacleStyle, stageTheme);
+      // 1-3) Süslemeler + kum/kar/karamel havuzları + statik engeller (önbellekten tek drawImage!)
+      const cache = getStageStaticCache(stage, stageTheme);
+      if (cache) {
+        ctx.drawImage(cache.canvas, 0, cache.topY, WORLD_W, cache.h);
+        // Çarpma anında parlayan engelleri yalnızca kısa flaş süresince üstüne çiz
+        for (let i = 0; i < stage.obstacles.length; i++) {
+          if (stage.obstacles[i].flash > 0.08) {
+            drawObstacle(stage.obstacles[i], stageTheme.obstacleStyle, stageTheme);
+          }
+        }
+      } else {
+        drawStageDecor(stage);
+        const bunkers = stage.sandBunkers || [];
+        for (let i = 0; i < bunkers.length; i++) {
+          drawSandBunker(bunkers[i], stageTheme);
+        }
+        for (let i = 0; i < stage.obstacles.length; i++) {
+          drawObstacle(stage.obstacles[i], stageTheme.obstacleStyle, stageTheme);
+        }
       }
 
       // 4) Zıplatıcı tamponlar (9. delikten itibaren)
@@ -6551,6 +6628,25 @@
     c.restore();
   }
 
+  // Top desenlerini tek seferde önbelleğe al (her karede ctx.clip & font çizimini sıfırlar!)
+  const ballSpriteCache = new Map();
+  const BALL_SPRITE_SIZE = 96;
+  const BALL_SPRITE_R = 26;
+
+  function getBallSprite(skinId, isFire) {
+    const key = `${skinId}:${isFire ? 1 : 0}`;
+    if (ballSpriteCache.has(key)) return ballSpriteCache.get(key);
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    const off = document.createElement('canvas');
+    off.width = BALL_SPRITE_SIZE;
+    off.height = BALL_SPRITE_SIZE;
+    const oCtx = off.getContext('2d');
+    if (!oCtx) return null;
+    drawBallSkin(oCtx, BALL_SPRITE_SIZE * 0.5, BALL_SPRITE_SIZE * 0.5, BALL_SPRITE_R, skinId, isFire);
+    ballSpriteCache.set(key, off);
+    return off;
+  }
+
   function drawBallAndTrail() {
     const ball = state.ball;
     const th = state.theme;
@@ -6640,8 +6736,14 @@
       }
     }
 
-    // 5) Seçili top görünümünü çiz
-    drawBallSkin(ctx, ball.x, ball.y, r, state.profile.selectedBall, isFire);
+    // 5) Seçili top görünümünü önbellekten tek drawImage ile çiz (iOS 60 FPS!)
+    const ballSprite = getBallSprite(state.profile.selectedBall, isFire);
+    if (ballSprite) {
+      const drawHalf = (BALL_SPRITE_SIZE * 0.5 * r) / BALL_SPRITE_R;
+      ctx.drawImage(ballSprite, ball.x - drawHalf, ball.y - drawHalf, drawHalf * 2, drawHalf * 2);
+    } else {
+      drawBallSkin(ctx, ball.x, ball.y, r, state.profile.selectedBall, isFire);
+    }
     ctx.restore();
   }
 
@@ -7268,6 +7370,7 @@
   applyLanguage();
   showMainMenu();
   resizeCanvas();
+  setTimeout(resizeCanvas, 200);
   initNativeAndroidBridge();
   requestAnimationFrame(loop);
 })();
