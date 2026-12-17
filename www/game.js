@@ -68,8 +68,23 @@
   const INK = '#231f20';
 
   // --------------------------------------------------------------------------
-  // İki Dilli Metin Sözlüğü (Türkçe & İngilizce)
+  // 12 Dilli Metin Sözlüğü (TR, EN, ES, DE, FR, PT, IT, RU, JA, KO, ZH, AR)
   // --------------------------------------------------------------------------
+  const SUPPORTED_LANGS = [
+    { code: 'tr', native: 'Türkçe', badge: 'TR' },
+    { code: 'en', native: 'English', badge: 'EN' },
+    { code: 'es', native: 'Español', badge: 'ES' },
+    { code: 'de', native: 'Deutsch', badge: 'DE' },
+    { code: 'fr', native: 'Français', badge: 'FR' },
+    { code: 'pt', native: 'Português', badge: 'PT' },
+    { code: 'it', native: 'Italiano', badge: 'IT' },
+    { code: 'ru', native: 'Русский', badge: 'RU' },
+    { code: 'ja', native: '日本語', badge: 'JA' },
+    { code: 'ko', native: '한국어', badge: 'KO' },
+    { code: 'zh', native: '简体中文', badge: 'ZH' },
+    { code: 'ar', native: 'العربية', badge: 'AR' },
+  ];
+
   const I18N = {
     tr: {
       title: 'SONSUZ GOLF',
@@ -83,6 +98,7 @@
       play: 'OYNA',
       ballsBtn: 'TOPLAR & GÖREVLER',
       langBtn: 'DİL: TR',
+      langModalTitle: 'DİL SEÇ',
       musicOn: 'MÜZİK: AÇIK',
       musicOff: 'MÜZİK: KAPALI',
       sfxOn: 'SES: AÇIK',
@@ -145,6 +161,7 @@
       play: 'PLAY',
       ballsBtn: 'BALLS & MISSIONS',
       langBtn: 'LANG: EN',
+      langModalTitle: 'SELECT LANGUAGE',
       musicOn: 'MUSIC: ON',
       musicOff: 'MUSIC: OFF',
       sfxOn: 'SFX: ON',
@@ -193,6 +210,636 @@
         eye: { name: 'Cyclops', mission: 'Score 50 Bank Shots' },
         planet: { name: 'Cosmic Planet', mission: 'Reach Hole 40' },
         crown: { name: 'Royal Gem', mission: 'Score 25,000 in one run' },
+      },
+    },
+    es: {
+      title: 'GOLF INFINITO',
+      tagline: 'TIRA • APUNTA • EMBOCA',
+      score: 'PUNTOS',
+      hole: 'HOYO',
+      best: 'RÉCORD',
+      shots: 'TIROS',
+      menuBest: 'MEJOR PUNTAJE',
+      menuHoles: 'HOYOS TOTALES',
+      play: 'JUGAR',
+      ballsBtn: 'BOLAS Y MISIONES',
+      langBtn: 'IDIOMA: ES',
+      langModalTitle: 'ELEGIR IDIOMA',
+      musicOn: 'MÚSICA: SÍ',
+      musicOff: 'MÚSICA: NO',
+      sfxOn: 'SFX: SÍ',
+      sfxOff: 'SFX: NO',
+      hintSub: 'TIRA HACIA ATRÁS Y SUELTA',
+      outOfShots: 'SIN TIROS',
+      gameOver: 'FIN DEL JUEGO',
+      maxCombo: 'COMBO MÁX',
+      newRecord: '¡NUEVO RÉCORD!',
+      restart: 'JUGAR DE NUEVO',
+      mainMenu: 'MENÚ PRINCIPAL',
+      rotateTitle: 'SOLO MODO VERTICAL',
+      rotateSub: 'Gira tu dispositivo en vertical',
+      equip: 'USAR',
+      equipped: 'ACTIVA',
+      locked: 'BLOQ.',
+      unlockedBanner: '¡NUEVA BOLA!',
+      holeCleared: '¡HOYO SUPERADO!',
+      points: 'PTS',
+      extraPoints: (n) => `EXTRA +${n} PTS`,
+      streak: (c) => `RACHA x${c}`,
+      hotStreak: (c) => `RACHA DE FUEGO x${c}`,
+      superStreak: (c) => `SÚPER RACHA x${c}`,
+      awesome: '¡GENIAL!',
+      amazing: '¡INCREÍBLE!',
+      legendary: '¡LEGENDARIO!',
+      unstoppable: '¡IMPARABLE!',
+      exitPrompt: 'PULSA ATRÁS OTRA VEZ PARA SALIR',
+      themes: {
+        meadow: { name: 'PRADERA', trait: 'CAMPO EQUILIBRADO' },
+        desert: { name: 'DESIERTO', trait: 'ARENA SECA • FRENA RÁPIDO' },
+        ice: { name: 'HIELO', trait: 'RESBALADIZO • ¡LARGO DESLIZ!' },
+        candy: { name: 'DULCE', trait: 'PAREDES ELÁSTICAS • ¡REBOTE!' },
+        space: { name: 'ESPACIO', trait: '¡BAJA GRAVEDAD!' },
+      },
+      balls: {
+        classic: { name: 'Bola Clásica', mission: 'Bola inicial' },
+        soccer: { name: 'Fútbol', mission: 'Supera 40 hoyos en total' },
+        basketball: { name: 'Baloncesto', mission: 'Logra 20 Bank Shots' },
+        watermelon: { name: 'Sandía', mission: 'Haz 6.000 puntos en una partida' },
+        eightball: { name: 'Bola 8', mission: 'Logra 15 Hoyos en Uno' },
+        ice: { name: 'Esfera Helada', mission: 'Alcanza un combo x5' },
+        donut: { name: 'Dona Dulce', mission: 'Rebota 30 veces en bumpers' },
+        lava: { name: 'Núcleo Lava', mission: 'Llega al hoyo 25' },
+        gold: { name: 'Bola de Oro', mission: 'Supera 120 hoyos en total' },
+        eye: { name: 'Cíclope', mission: 'Logra 50 Bank Shots' },
+        planet: { name: 'Planeta Cósmico', mission: 'Llega al hoyo 40' },
+        crown: { name: 'Gema Real', mission: 'Haz 25.000 puntos en una partida' },
+      },
+    },
+    de: {
+      title: 'ENDLOS GOLF',
+      tagline: 'ZIEHEN • ZIELEN • EINLOCHEN',
+      score: 'PUNKTE',
+      hole: 'LOCH',
+      best: 'BESTE',
+      shots: 'SCHLÄGE',
+      menuBest: 'HIGHSCORE',
+      menuHoles: 'LÖCHER GESAMT',
+      play: 'SPIELEN',
+      ballsBtn: 'BÄLLE & MISSIONEN',
+      langBtn: 'SPR: DE',
+      langModalTitle: 'SPRACHE WÄHLEN',
+      musicOn: 'MUSIK: AN',
+      musicOff: 'MUSIK: AUS',
+      sfxOn: 'TON: AN',
+      sfxOff: 'TON: AUS',
+      hintSub: 'ZURÜCKZIEHEN & LOSLASSEN',
+      outOfShots: 'KEINE SCHLÄGE',
+      gameOver: 'SPIEL VORBEI',
+      maxCombo: 'MAX KOMBO',
+      newRecord: 'NEUER REKORD!',
+      restart: 'NOCHMAL',
+      mainMenu: 'HAUPTMENÜ',
+      rotateTitle: 'NUR HOCHFORMAT',
+      rotateSub: 'Bitte drehe dein Gerät hochkant',
+      equip: 'WÄHLEN',
+      equipped: 'AKTIV',
+      locked: 'GESPERRT',
+      unlockedBanner: 'NEUER BALL FREI!',
+      holeCleared: 'EINGELOCHT!',
+      points: 'PKT',
+      extraPoints: (n) => `BONUS +${n} PKT`,
+      streak: (c) => `SERIE x${c}`,
+      hotStreak: (c) => `FEUER-SERIE x${c}`,
+      superStreak: (c) => `SUPER-SERIE x${c}`,
+      awesome: 'STARK!',
+      amazing: 'WAHNSINN!',
+      legendary: 'LEGENDÄR!',
+      unstoppable: 'UNAUFHALTBAR!',
+      exitPrompt: 'ZUM BEENDEN NOCHMAL DRÜCKEN',
+      themes: {
+        meadow: { name: 'WIESE', trait: 'AUSGEWOGENER PLATZ' },
+        desert: { name: 'WÜSTE', trait: 'TROCKENER SAND • STOPPT SCHNELL' },
+        ice: { name: 'EIS', trait: 'GLATTES EIS • WEITES GLEITEN!' },
+        candy: { name: 'SÜSS', trait: 'FEDERNDE WÄNDE • EXTRA ABPRALL!' },
+        space: { name: 'WELTALL', trait: 'GERINGE SCHWERKRAFT!' },
+      },
+      balls: {
+        classic: { name: 'Klassik-Ball', mission: 'Startball' },
+        soccer: { name: 'Fußball', mission: 'Schaffe 40 Löcher insgesamt' },
+        basketball: { name: 'Basketball', mission: 'Lande 20 Bank Shots' },
+        watermelon: { name: 'Wassermelone', mission: 'Erreiche 6.000 Punkte in einem Lauf' },
+        eightball: { name: 'Acht-Ball', mission: 'Schaffe 15 Hole-in-Ones' },
+        ice: { name: 'Frostkugel', mission: 'Erreiche eine x5-Kombo' },
+        donut: { name: 'Zucker-Donut', mission: 'Triff 30-mal Bumper' },
+        lava: { name: 'Lavakern', mission: 'Erreiche Loch 25' },
+        gold: { name: 'Goldball', mission: 'Schaffe 120 Löcher insgesamt' },
+        eye: { name: 'Zyklop', mission: 'Lande 50 Bank Shots' },
+        planet: { name: 'Kosmos-Planet', mission: 'Erreiche Loch 40' },
+        crown: { name: 'Königsjuwel', mission: 'Erreiche 25.000 Punkte in einem Lauf' },
+      },
+    },
+    fr: {
+      title: 'GOLF INFINI',
+      tagline: 'TIRER • VISER • RENTRER',
+      score: 'SCORE',
+      hole: 'TROU',
+      best: 'RECORD',
+      shots: 'COUPS',
+      menuBest: 'MEILLEUR SCORE',
+      menuHoles: 'TROUS TOTAUX',
+      play: 'JOUER',
+      ballsBtn: 'BALLES & MISSIONS',
+      langBtn: 'LANG: FR',
+      langModalTitle: 'CHOISIR LA LANGUE',
+      musicOn: 'MUSIQUE: ON',
+      musicOff: 'MUSIQUE: OFF',
+      sfxOn: 'SON: ON',
+      sfxOff: 'SON: OFF',
+      hintSub: 'TIRE ET RELÂCHE',
+      outOfShots: 'PLUS DE COUPS',
+      gameOver: 'PARTIE TERMINÉE',
+      maxCombo: 'COMBO MAX',
+      newRecord: 'NOUVEAU RECORD !',
+      restart: 'REJOUER',
+      mainMenu: 'MENU PRINCIPAL',
+      rotateTitle: 'MODE PORTRAIT UNIQUEMENT',
+      rotateSub: 'Tournez votre appareil à la verticale',
+      equip: 'CHOISIR',
+      equipped: 'ÉQUIPÉE',
+      locked: 'BLOQUÉE',
+      unlockedBanner: 'NOUVELLE BALLE !',
+      holeCleared: 'TROU RÉUSSI !',
+      points: 'PTS',
+      extraPoints: (n) => `BONUS +${n} PTS`,
+      streak: (c) => `SÉRIE x${c}`,
+      hotStreak: (c) => `SÉRIE EN FEU x${c}`,
+      superStreak: (c) => `SUPER SÉRIE x${c}`,
+      awesome: 'GÉNIAL !',
+      amazing: 'INCROYABLE !',
+      legendary: 'LÉGENDAIRE !',
+      unstoppable: 'INARRÊTABLE !',
+      exitPrompt: 'APPUYEZ ENCORE POUR QUITTER',
+      themes: {
+        meadow: { name: 'PRAIRIE', trait: 'TERRAIN ÉQUILIBRÉ' },
+        desert: { name: 'DÉSERT', trait: 'SABLE SEC • ARRÊT RAPIDE' },
+        ice: { name: 'GLACE', trait: 'GLISSANT • LONGUE GLISSE !' },
+        candy: { name: 'BONBON', trait: 'MURS ÉLASTIQUES • REBOND !' },
+        space: { name: 'ESPACE', trait: 'FAIBLE GRAVITÉ !' },
+      },
+      balls: {
+        classic: { name: 'Balle Classique', mission: 'Balle de départ' },
+        soccer: { name: 'Football', mission: 'Réussis 40 trous au total' },
+        basketball: { name: 'Basketball', mission: 'Réussis 20 Bank Shots' },
+        watermelon: { name: 'Pastèque', mission: 'Atteins 6 000 pts en une partie' },
+        eightball: { name: 'Boule 8', mission: 'Réussis 15 Trous-en-un' },
+        ice: { name: 'Orbe Glacé', mission: 'Atteins un combo x5' },
+        donut: { name: 'Donut Sucré', mission: 'Touche 30 fois les bumpers' },
+        lava: { name: 'Cœur de Lave', mission: 'Atteins le trou 25' },
+        gold: { name: 'Balle en Or', mission: 'Réussis 120 trous au total' },
+        eye: { name: 'Cyclope', mission: 'Réussis 50 Bank Shots' },
+        planet: { name: 'Planète', mission: 'Atteins le trou 40' },
+        crown: { name: 'Gemme Royale', mission: 'Atteins 25 000 pts en une partie' },
+      },
+    },
+    pt: {
+      title: 'GOLFE INFINITO',
+      tagline: 'PUXE • MIRE • ACERTE',
+      score: 'PONTOS',
+      hole: 'BURACO',
+      best: 'RECORDE',
+      shots: 'TACADAS',
+      menuBest: 'MELHOR PONTUAÇÃO',
+      menuHoles: 'TOTAL DE BURACOS',
+      play: 'JOGAR',
+      ballsBtn: 'BOLAS E MISSÕES',
+      langBtn: 'IDIOMA: PT',
+      langModalTitle: 'ESCOLHER IDIOMA',
+      musicOn: 'MÚSICA: ON',
+      musicOff: 'MÚSICA: OFF',
+      sfxOn: 'SOM: ON',
+      sfxOff: 'SOM: OFF',
+      hintSub: 'PUXE PARA TRÁS E SOLTE',
+      outOfShots: 'SEM TACADAS',
+      gameOver: 'FIM DE JOGO',
+      maxCombo: 'COMBO MÁX',
+      newRecord: 'NOVO RECORDE!',
+      restart: 'JOGAR NOVAMENTE',
+      mainMenu: 'MENU PRINCIPAL',
+      rotateTitle: 'APENAS MODO RETRATO',
+      rotateSub: 'Gire seu aparelho na vertical',
+      equip: 'USAR',
+      equipped: 'EM USO',
+      locked: 'BLOQ.',
+      unlockedBanner: 'NOVA BOLA!',
+      holeCleared: 'BURACO FEITO!',
+      points: 'PTS',
+      extraPoints: (n) => `BÔNUS +${n} PTS`,
+      streak: (c) => `SEQUÊNCIA x${c}`,
+      hotStreak: (c) => `EM CHAMAS x${c}`,
+      superStreak: (c) => `SUPER SÉRIE x${c}`,
+      awesome: 'INCRÍVEL!',
+      amazing: 'ESPETACULAR!',
+      legendary: 'LENDÁRIO!',
+      unstoppable: 'IMPARÁVEL!',
+      exitPrompt: 'TOQUE VOLTAR NOVAMENTE PARA SAIR',
+      themes: {
+        meadow: { name: 'CAMPO', trait: 'GRAMA EQUILIBRADA' },
+        desert: { name: 'DESERTO', trait: 'AREIA SECA • PARA RÁPIDO' },
+        ice: { name: 'GELO', trait: 'ESCORREGADIO • LONGO DESLIZE!' },
+        candy: { name: 'DOCE', trait: 'PAREDES ELÁSTICAS • REBOTE!' },
+        space: { name: 'ESPAÇO', trait: 'BAIXA GRAVIDADE!' },
+      },
+      balls: {
+        classic: { name: 'Bola Clássica', mission: 'Bola inicial' },
+        soccer: { name: 'Futebol', mission: 'Complete 40 buracos no total' },
+        basketball: { name: 'Basquete', mission: 'Faça 20 Bank Shots' },
+        watermelon: { name: 'Melancia', mission: 'Faça 6.000 pts em uma partida' },
+        eightball: { name: 'Bola 8', mission: 'Faça 15 Hole-in-Ones' },
+        ice: { name: 'Orbe Gelo', mission: 'Alcance um combo x5' },
+        donut: { name: 'Donut Doce', mission: 'Acerte bumpers 30 vezes' },
+        lava: { name: 'Núcleo Lava', mission: 'Chegue ao buraco 25' },
+        gold: { name: 'Bola de Ouro', mission: 'Complete 120 buracos no total' },
+        eye: { name: 'Ciclope', mission: 'Faça 50 Bank Shots' },
+        planet: { name: 'Planeta', mission: 'Chegue ao buraco 40' },
+        crown: { name: 'Joia Real', mission: 'Faça 25.000 pts em uma partida' },
+      },
+    },
+    it: {
+      title: 'GOLF INFINITO',
+      tagline: 'TIRA • MIRA • IN BUCA',
+      score: 'PUNTI',
+      hole: 'BUCA',
+      best: 'RECORD',
+      shots: 'COLPI',
+      menuBest: 'MIGLIOR PUNTEGGIO',
+      menuHoles: 'BUCHE TOTALI',
+      play: 'GIOCA',
+      ballsBtn: 'PALLE E MISSIONI',
+      langBtn: 'LINGUA: IT',
+      langModalTitle: 'SCEGLI LINGUA',
+      musicOn: 'MUSICA: ON',
+      musicOff: 'MUSICA: OFF',
+      sfxOn: 'AUDIO: ON',
+      sfxOff: 'AUDIO: OFF',
+      hintSub: 'TIRA INDIETRO E RILASCIA',
+      outOfShots: 'COLPI ESAURITI',
+      gameOver: 'GAME OVER',
+      maxCombo: 'COMBO MAX',
+      newRecord: 'NUOVO RECORD!',
+      restart: 'RIGIOCA',
+      mainMenu: 'MENU PRINCIPALE',
+      rotateTitle: 'SOLO MODALITÀ VERTICALE',
+      rotateSub: 'Ruota il dispositivo in verticale',
+      equip: 'USA',
+      equipped: 'ATTIVA',
+      locked: 'BLOC.',
+      unlockedBanner: 'NUOVA PALLA!',
+      holeCleared: 'BUCA FATTA!',
+      points: 'PT',
+      extraPoints: (n) => `BONUS +${n} PT`,
+      streak: (c) => `SERIE x${c}`,
+      hotStreak: (c) => `IN FIAMME x${c}`,
+      superStreak: (c) => `SUPER SERIE x${c}`,
+      awesome: 'GRANDE!',
+      amazing: 'FANTASTICO!',
+      legendary: 'LEGGENDARIO!',
+      unstoppable: 'INARRESTABILE!',
+      exitPrompt: 'PREMI INDIETRO DI NUOVO PER USCIRE',
+      themes: {
+        meadow: { name: 'PRATO', trait: 'CAMPO BILANCIATO' },
+        desert: { name: 'DESERTO', trait: 'SABBIA ASCIUTTA • FRENA PRESTO' },
+        ice: { name: 'GHIACCIO', trait: 'SCIVOLOSO • LUNGA SCIVOLATA!' },
+        candy: { name: 'DOLCI', trait: 'MURI ELASTICI • SUPER RIMBALZO!' },
+        space: { name: 'SPAZIO', trait: 'BASSA GRAVITÀ!' },
+      },
+      balls: {
+        classic: { name: 'Palla Classica', mission: 'Palla iniziale' },
+        soccer: { name: 'Calcio', mission: 'Completa 40 buche in totale' },
+        basketball: { name: 'Basket', mission: 'Fai 20 Bank Shot' },
+        watermelon: { name: 'Anguria', mission: 'Fai 6.000 punti in una partita' },
+        eightball: { name: 'Palla 8', mission: 'Fai 15 Hole-in-One' },
+        ice: { name: 'Sfera Gelo', mission: 'Raggiungi una combo x5' },
+        donut: { name: 'Ciambella', mission: 'Colpisci i bumper 30 volte' },
+        lava: { name: 'Nucleo Lava', mission: 'Raggiungi la buca 25' },
+        gold: { name: 'Palla d’Oro', mission: 'Completa 120 buche in totale' },
+        eye: { name: 'Ciclope', mission: 'Fai 50 Bank Shot' },
+        planet: { name: 'Pianeta', mission: 'Raggiungi la buca 40' },
+        crown: { name: 'Gemma Reale', mission: 'Fai 25.000 punti in una partita' },
+      },
+    },
+    ru: {
+      title: 'БЕСКОНЕЧНЫЙ ГОЛЬФ',
+      tagline: 'ТЯНИ • ЦЕЛЬСЯ • ЗАБИВАЙ',
+      score: 'СЧЁТ',
+      hole: 'ЛУНКА',
+      best: 'РЕКОРД',
+      shots: 'УДАРЫ',
+      menuBest: 'ЛУЧШИЙ СЧЁТ',
+      menuHoles: 'ВСЕГО ЛУНОК',
+      play: 'ИГРАТЬ',
+      ballsBtn: 'МЯЧИ И МИССИИ',
+      langBtn: 'ЯЗЫК: RU',
+      langModalTitle: 'ВЫБЕРИТЕ ЯЗЫК',
+      musicOn: 'МУЗ: ВКЛ',
+      musicOff: 'МУЗ: ВЫКЛ',
+      sfxOn: 'ЗВУК: ВКЛ',
+      sfxOff: 'ЗВУК: ВЫКЛ',
+      hintSub: 'ПОТЯНИ НАЗАД И ОТПУСТИ',
+      outOfShots: 'НЕТ УДАРОВ',
+      gameOver: 'ИГРА ОКОНЧЕНА',
+      maxCombo: 'МАКС КОМБО',
+      newRecord: 'НОВЫЙ РЕКОРД!',
+      restart: 'ЕЩЁ РАЗ',
+      mainMenu: 'ГЛАВНОЕ МЕНЮ',
+      rotateTitle: 'ТОЛЬКО ВЕРТИКАЛЬНО',
+      rotateSub: 'Поверните устройство вертикально',
+      equip: 'ВЫБРАТЬ',
+      equipped: 'ВЫБРАН',
+      locked: 'ЗАКРЫТ',
+      unlockedBanner: 'НОВЫЙ МЯЧ!',
+      holeCleared: 'ЛУНКА ПРОЙДЕНА!',
+      points: 'ОЧК',
+      extraPoints: (n) => `БОНУС +${n}`,
+      streak: (c) => `СЕРИЯ x${c}`,
+      hotStreak: (c) => `ОГНЕННАЯ x${c}`,
+      superStreak: (c) => `СУПЕР СЕРИЯ x${c}`,
+      awesome: 'КРУТО!',
+      amazing: 'ПОТРЯСАЮЩЕ!',
+      legendary: 'ЛЕГЕНДАРНО!',
+      unstoppable: 'НЕОСТАНОВИМО!',
+      exitPrompt: 'НАЖМИТЕ НАЗАД ЕЩЁ РАЗ ДЛЯ ВЫХОДА',
+      themes: {
+        meadow: { name: 'ЛУГ', trait: 'СБАЛАНСИРОВАННОЕ ПОЛЕ' },
+        desert: { name: 'ПУСТЫНЯ', trait: 'СУХОЙ ПЕСОК • БЫСТРАЯ ОСТАНОВКА' },
+        ice: { name: 'ЛЁД', trait: 'СКОЛЬЗКО • ДОЛГОЕ СКОЛЬЖЕНИЕ!' },
+        candy: { name: 'СЛАДОСТИ', trait: 'УПРУГИЕ СТЕНЫ • СИЛЬНЫЙ ОТСКОК!' },
+        space: { name: 'КОСМОС', trait: 'НИЗКАЯ ГРАВИТАЦИЯ!' },
+      },
+      balls: {
+        classic: { name: 'Классика', mission: 'Стартовый мяч' },
+        soccer: { name: 'Футбол', mission: 'Пройдите 40 лунок всего' },
+        basketball: { name: 'Баскетбол', mission: 'Сделайте 20 Bank Shot' },
+        watermelon: { name: 'Арбуз', mission: 'Наберите 6 000 очков за игру' },
+        eightball: { name: 'Шар №8', mission: 'Сделайте 15 Hole-in-One' },
+        ice: { name: 'Ледяной шар', mission: 'Достигните комбо x5' },
+        donut: { name: 'Пончик', mission: 'Ударьте по бамперам 30 раз' },
+        lava: { name: 'Лавовый мяч', mission: 'Дойдите до 25-й лунки' },
+        gold: { name: 'Золотой мяч', mission: 'Пройдите 120 лунок всего' },
+        eye: { name: 'Циклоп', mission: 'Сделайте 50 Bank Shot' },
+        planet: { name: 'Планета', mission: 'Дойдите до 40-й лунки' },
+        crown: { name: 'Самоцвет', mission: 'Наберите 25 000 очков за игру' },
+      },
+    },
+    ja: {
+      title: 'エンドレスゴルフ',
+      tagline: '引いて • 狙って • カップイン',
+      score: 'スコア',
+      hole: 'ホール',
+      best: 'ベスト',
+      shots: '残り打数',
+      menuBest: 'ハイスコア',
+      menuHoles: '通算ホール',
+      play: 'プレイ',
+      ballsBtn: 'ボール＆ミッション',
+      langBtn: '言語: JA',
+      langModalTitle: '言語を選択',
+      musicOn: 'BGM: ON',
+      musicOff: 'BGM: OFF',
+      sfxOn: '効果音: ON',
+      sfxOff: '効果音: OFF',
+      hintSub: '後ろに引いて離そう',
+      outOfShots: '打数切れ',
+      gameOver: 'ゲームオーバー',
+      maxCombo: '最大コンボ',
+      newRecord: '新記録！',
+      restart: 'もう一度',
+      mainMenu: 'メインメニュー',
+      rotateTitle: '縦画面専用',
+      rotateSub: '端末を縦向きにしてください',
+      equip: '使う',
+      equipped: '使用中',
+      locked: 'ロック',
+      unlockedBanner: '新ボール解放！',
+      holeCleared: 'カップイン！',
+      points: '点',
+      extraPoints: (n) => `ボーナス +${n}`,
+      streak: (c) => `連続 x${c}`,
+      hotStreak: (c) => `炎の連続 x${c}`,
+      superStreak: (c) => `超コンボ x${c}`,
+      awesome: 'ナイス！',
+      amazing: 'すごい！',
+      legendary: '伝説級！',
+      unstoppable: '止まらない！',
+      exitPrompt: 'もう一度戻ると終了します',
+      themes: {
+        meadow: { name: '草原', trait: 'バランスコース' },
+        desert: { name: '砂漠', trait: '乾いた砂 • すぐ止まる' },
+        ice: { name: '氷原', trait: 'ツルツル • よく滑る！' },
+        candy: { name: 'お菓子', trait: '弾む壁 • 強バウンド！' },
+        space: { name: '宇宙', trait: '低重力コース！' },
+      },
+      balls: {
+        classic: { name: 'クラシック', mission: '初期ボール' },
+        soccer: { name: 'サッカー', mission: '通算40ホールクリア' },
+        basketball: { name: 'バスケ', mission: 'バンクショット20回' },
+        watermelon: { name: 'スイカ', mission: '1プレイで6,000点達成' },
+        eightball: { name: '8番ボール', mission: 'ホールインワン15回' },
+        ice: { name: '氷オーブ', mission: 'x5コンボ達成' },
+        donut: { name: 'ドーナツ', mission: 'バンパーに30回当てる' },
+        lava: { name: '溶岩コア', mission: 'ホール25に到達' },
+        gold: { name: 'ゴールド', mission: '通算120ホールクリア' },
+        eye: { name: '一つ目', mission: 'バンクショット50回' },
+        planet: { name: '惑星', mission: 'ホール40に到達' },
+        crown: { name: 'ロイヤル宝石', mission: '1プレイで25,000点達成' },
+      },
+    },
+    ko: {
+      title: '무한 골프',
+      tagline: '당기고 • 조준하고 • 홀인원',
+      score: '점수',
+      hole: '홀',
+      best: '최고',
+      shots: '남은 기회',
+      menuBest: '최고 점수',
+      menuHoles: '총 클리어 홀',
+      play: '플레이',
+      ballsBtn: '공 & 미션',
+      langBtn: '언어: KO',
+      langModalTitle: '언어 선택',
+      musicOn: '음악: ON',
+      musicOff: '음악: OFF',
+      sfxOn: '효과: ON',
+      sfxOff: '효과: OFF',
+      hintSub: '뒤로 당겼다 놓으세요',
+      outOfShots: '기회 소진',
+      gameOver: '게임 오버',
+      maxCombo: '최대 콤보',
+      newRecord: '신기록!',
+      restart: '다시 하기',
+      mainMenu: '메인 메뉴',
+      rotateTitle: '세로 화면 전용',
+      rotateSub: '기기를 세로로 돌려주세요',
+      equip: '선택',
+      equipped: '장착됨',
+      locked: '잠김',
+      unlockedBanner: '새 공 잠금 해제!',
+      holeCleared: '홀 클리어!',
+      points: '점',
+      extraPoints: (n) => `보너스 +${n}`,
+      streak: (c) => `연속 x${c}`,
+      hotStreak: (c) => `불꽃 연속 x${c}`,
+      superStreak: (c) => `슈퍼 콤보 x${c}`,
+      awesome: '멋져요!',
+      amazing: '대단해요!',
+      legendary: '전설적!',
+      unstoppable: '막을 수 없다!',
+      exitPrompt: '종료하려면 뒤로 한 번 더 누르세요',
+      themes: {
+        meadow: { name: '초원', trait: '밸런스 코스' },
+        desert: { name: '사막', trait: '마른 모래 • 빠른 정지' },
+        ice: { name: '얼음', trait: '미끄러운 바닥 • 긴 활주!' },
+        candy: { name: '캔디', trait: '탄성 벽 • 강한 반사!' },
+        space: { name: '우주', trait: '저중력 코스!' },
+      },
+      balls: {
+        classic: { name: '클래식 공', mission: '기본 공' },
+        soccer: { name: '축구공', mission: '총 40홀 클리어' },
+        basketball: { name: '농구공', mission: '뱅크 샷 20회 성공' },
+        watermelon: { name: '수박 공', mission: '한 판에 6,000점 달성' },
+        eightball: { name: '8번 공', mission: '홀인원 15회 달성' },
+        ice: { name: '얼음 구슬', mission: 'x5 콤보 달성' },
+        donut: { name: '도넛 공', mission: '범퍼 30회 충돌' },
+        lava: { name: '용암 코어', mission: '25홀 도달' },
+        gold: { name: '황금 공', mission: '총 120홀 클리어' },
+        eye: { name: '외눈박이', mission: '뱅크 샷 50회 성공' },
+        planet: { name: '우주 행성', mission: '40홀 도달' },
+        crown: { name: '로열 젬', mission: '한 판에 25,000점 달성' },
+      },
+    },
+    zh: {
+      title: '无尽高尔夫',
+      tagline: '拉弓 • 瞄准 • 一杆进洞',
+      score: '分数',
+      hole: '球洞',
+      best: '最高',
+      shots: '击球',
+      menuBest: '最高分',
+      menuHoles: '总进洞数',
+      play: '开始游戏',
+      ballsBtn: '球皮肤与任务',
+      langBtn: '语言: 中文',
+      langModalTitle: '选择语言',
+      musicOn: '音乐: 开',
+      musicOff: '音乐: 关',
+      sfxOn: '音效: 开',
+      sfxOff: '音效: 关',
+      hintSub: '向后拖动并松手',
+      outOfShots: '次数用尽',
+      gameOver: '游戏结束',
+      maxCombo: '最高连击',
+      newRecord: '新纪录！',
+      restart: '再来一局',
+      mainMenu: '主菜单',
+      rotateTitle: '仅支持竖屏',
+      rotateSub: '请将设备旋转至竖屏',
+      equip: '使用',
+      equipped: '使用中',
+      locked: '未解锁',
+      unlockedBanner: '解锁新球！',
+      holeCleared: '进洞成功！',
+      points: '分',
+      extraPoints: (n) => `奖励 +${n} 分`,
+      streak: (c) => `连击 x${c}`,
+      hotStreak: (c) => `火焰连击 x${c}`,
+      superStreak: (c) => `超级连击 x${c}`,
+      awesome: '太棒了！',
+      amazing: '惊艳！',
+      legendary: '传说级！',
+      unstoppable: '势不可挡！',
+      exitPrompt: '再按一次返回退出',
+      themes: {
+        meadow: { name: '草地', trait: '均衡球场' },
+        desert: { name: '沙漠', trait: '干沙阻力 • 迅速停球' },
+        ice: { name: '冰雪', trait: '冰面顺滑 • 超长滑行！' },
+        candy: { name: '糖果', trait: '弹性墙壁 • 强力反弹！' },
+        space: { name: '太空', trait: '低重力模式！' },
+      },
+      balls: {
+        classic: { name: '经典高尔夫', mission: '初始球' },
+        soccer: { name: '足球', mission: '累计通过 40 个球洞' },
+        basketball: { name: '篮球', mission: '完成 20 次反弹进洞' },
+        watermelon: { name: '西瓜球', mission: '单局达到 6,000 分' },
+        eightball: { name: '黑八台球', mission: '完成 15 次一杆进洞' },
+        ice: { name: '冰霜球', mission: '达成 x5 连击' },
+        donut: { name: '甜甜圈', mission: '撞击弹力柱 30 次' },
+        lava: { name: '熔岩核心', mission: '到达第 25 洞' },
+        gold: { name: '黄金球', mission: '累计通过 120 个球洞' },
+        eye: { name: '独眼怪', mission: '完成 50 次反弹进洞' },
+        planet: { name: '宇宙行星', mission: '到达第 40 洞' },
+        crown: { name: '皇家宝石', mission: '单局达到 25,000 分' },
+      },
+    },
+    ar: {
+      title: 'غولف لا نهائي',
+      tagline: 'اسحب • صوّب • أدخلها',
+      score: 'النقاط',
+      hole: 'الحفرة',
+      best: 'الأفضل',
+      shots: 'الضربات',
+      menuBest: 'أفضل نتيجة',
+      menuHoles: 'مجموع الحفر',
+      play: 'العب',
+      ballsBtn: 'الكرات والمهام',
+      langBtn: 'اللغة: AR',
+      langModalTitle: 'اختر اللغة',
+      musicOn: 'موسيقى: نعم',
+      musicOff: 'موسيقى: لا',
+      sfxOn: 'صوت: نعم',
+      sfxOff: 'صوت: لا',
+      hintSub: 'اسحب للخلف ثم أطلق',
+      outOfShots: 'انتهت الضربات',
+      gameOver: 'انتهت اللعبة',
+      maxCombo: 'أعلى كومبو',
+      newRecord: 'رقم قياسي جديد!',
+      restart: 'العب مجدداً',
+      mainMenu: 'القائمة الرئيسية',
+      rotateTitle: 'الوضع العمودي فقط',
+      rotateSub: 'يرجى تدوير الجهاز عمودياً',
+      equip: 'اختيار',
+      equipped: 'مُختارة',
+      locked: 'مقفلة',
+      unlockedBanner: 'كرة جديدة!',
+      holeCleared: 'أحسنت!',
+      points: 'نقطة',
+      extraPoints: (n) => `إضافي +${n}`,
+      streak: (c) => `سلسلة x${c}`,
+      hotStreak: (c) => `سلسلة نارية x${c}`,
+      superStreak: (c) => `كومبو خارق x${c}`,
+      awesome: 'رائع!',
+      amazing: 'مذهل!',
+      legendary: 'أسطوري!',
+      unstoppable: 'لا يُقهر!',
+      exitPrompt: 'اضغط رجوع مرة أخرى للخروج',
+      themes: {
+        meadow: { name: 'المروج', trait: 'ملعب متوازن' },
+        desert: { name: 'الصحراء', trait: 'رمل جاف • توقف سريع' },
+        ice: { name: 'الجليد', trait: 'أرض زلقة • انزلاق طويل!' },
+        candy: { name: 'الحلوى', trait: 'جدران مرنة • ارتداد قوي!' },
+        space: { name: 'الفضاء', trait: 'جاذبية منخفضة!' },
+      },
+      balls: {
+        classic: { name: 'الكرة الكلاسيكية', mission: 'كرة البداية' },
+        soccer: { name: 'كرة قدم', mission: 'أكمل 40 حفرة بالإجمال' },
+        basketball: { name: 'كرة سلة', mission: 'حقق 20 ضربة مرتدة' },
+        watermelon: { name: 'بطيخة', mission: 'سجل 6,000 نقطة بجولة واحدة' },
+        eightball: { name: 'الكرة 8', mission: 'حقق 15 ضربة من أول مرة' },
+        ice: { name: 'كرة الجليد', mission: 'وصل إلى كومبو x5' },
+        donut: { name: 'دونات حلوى', mission: 'اصطدم بالمصدات 30 مرة' },
+        lava: { name: 'كرة الحمم', mission: 'وصل إلى الحفرة 25' },
+        gold: { name: 'الكرة الذهبية', mission: 'أكمل 120 حفرة بالإجمال' },
+        eye: { name: 'العين الواحدة', mission: 'حقق 50 ضربة مرتدة' },
+        planet: { name: 'كوكب فضائي', mission: 'وصل إلى الحفرة 40' },
+        crown: { name: 'الجوهرة الملكية', mission: 'سجل 25,000 نقطة بجولة واحدة' },
       },
     },
   };
@@ -436,6 +1083,11 @@
   const ballsModalEl = document.getElementById('balls-modal');
   const ballsCloseBtn = document.getElementById('balls-close-btn');
   const ballsListEl = document.getElementById('balls-list');
+
+  const langModalEl = document.getElementById('lang-modal');
+  const langCloseBtn = document.getElementById('lang-close-btn');
+  const langGridEl = document.getElementById('lang-grid');
+  const langModalTitleEl = document.getElementById('lang-modal-title');
 
   // Çeviri DOM düğümleri
   const i18nNodes = {
@@ -2928,18 +3580,35 @@
     time: 0,
   };
 
+  function matchSupportedLang(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    const lower = raw.toLowerCase();
+    const base = lower.split('-')[0];
+    if (I18N[base]) return base;
+    return null;
+  }
+
   function loadLanguage() {
     try {
       const saved = localStorage.getItem(STORAGE_LANG_KEY);
-      if (saved === 'tr' || saved === 'en') {
+      if (saved && I18N[saved]) {
         state.lang = saved;
         return;
       }
     } catch {
       // Sessiz geç
     }
-    const navLang = (navigator.language || 'tr').toLowerCase();
-    state.lang = navLang.startsWith('tr') ? 'tr' : 'en';
+    const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language || 'en'];
+    for (let i = 0; i < candidates.length; i++) {
+      const matched = matchSupportedLang(candidates[i]);
+      if (matched) {
+        state.lang = matched;
+        return;
+      }
+    }
+    state.lang = 'en';
   }
 
   function saveLanguage() {
@@ -3073,6 +3742,7 @@
     if (playBtn) playBtn.textContent = L.play;
     if (i18nNodes.ballsBtnLabel) i18nNodes.ballsBtnLabel.textContent = L.ballsBtn;
     if (i18nNodes.ballsModalTitle) i18nNodes.ballsModalTitle.textContent = L.ballsBtn;
+    if (langModalTitleEl) langModalTitleEl.textContent = L.langModalTitle || 'LANGUAGE';
     if (langBtn) langBtn.textContent = L.langBtn;
     if (menuMusicBtn) menuMusicBtn.textContent = sound.musicMuted ? L.musicOff : L.musicOn;
     if (menuSfxBtn) menuSfxBtn.textContent = sound.muted ? L.sfxOff : L.sfxOn;
@@ -3091,6 +3761,38 @@
     updateMenuStats();
     if (ballsModalEl && !ballsModalEl.classList.contains('hidden')) {
       renderBallsModal();
+    }
+    if (langModalEl && !langModalEl.classList.contains('hidden')) {
+      renderLangModal();
+    }
+  }
+
+  function renderLangModal() {
+    if (!langGridEl) return;
+    langGridEl.innerHTML = '';
+    for (let i = 0; i < SUPPORTED_LANGS.length; i++) {
+      const item = SUPPORTED_LANGS[i];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `lang-option${state.lang === item.code ? ' active' : ''}`;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = item.native;
+
+      const codeSpan = document.createElement('span');
+      codeSpan.className = 'lang-code';
+      codeSpan.textContent = item.badge;
+
+      btn.appendChild(nameSpan);
+      btn.appendChild(codeSpan);
+      btn.addEventListener('click', () => {
+        sound.unlock();
+        state.lang = item.code;
+        saveLanguage();
+        applyLanguage();
+        if (langModalEl) langModalEl.classList.add('hidden');
+      });
+      langGridEl.appendChild(btn);
     }
   }
 
@@ -3171,6 +3873,7 @@
     gameOverOverlay.classList.add('hidden');
     startHintEl.classList.add('fade-out');
     if (ballsModalEl) ballsModalEl.classList.add('hidden');
+    if (langModalEl) langModalEl.classList.add('hidden');
     updateMenuStats();
     applyLanguage();
     if (mainMenuEl) mainMenuEl.classList.remove('hidden');
@@ -3181,6 +3884,7 @@
     lockPortraitOrientation();
     if (mainMenuEl) mainMenuEl.classList.add('hidden');
     if (ballsModalEl) ballsModalEl.classList.add('hidden');
+    if (langModalEl) langModalEl.classList.add('hidden');
     state.hasInteracted = false;
     resetGame(false);
     startHintEl.classList.remove('fade-out');
@@ -3636,6 +4340,10 @@
 
       // Android fiziksel/jest geri tuşu: açık pencereyi kapat, yoksa çift basışla çık
       capPlugins.App.addListener('backButton', () => {
+        if (langModalEl && !langModalEl.classList.contains('hidden')) {
+          langModalEl.classList.add('hidden');
+          return;
+        }
         if (ballsModalEl && !ballsModalEl.classList.contains('hidden')) {
           ballsModalEl.classList.add('hidden');
           return;
@@ -7272,9 +7980,14 @@
   if (langBtn) {
     langBtn.addEventListener('click', () => {
       sound.unlock();
-      state.lang = state.lang === 'tr' ? 'en' : 'tr';
-      saveLanguage();
-      applyLanguage();
+      renderLangModal();
+      if (langModalEl) langModalEl.classList.remove('hidden');
+    });
+  }
+
+  if (langCloseBtn) {
+    langCloseBtn.addEventListener('click', () => {
+      if (langModalEl) langModalEl.classList.add('hidden');
     });
   }
 
